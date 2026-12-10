@@ -1,0 +1,37 @@
+# Python & Virtual Environment
+.venv/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Secrets & Environment Variables
+.env
+*.env.local
+
+# Personal / Real Student Privacy Data (NEVER commit to public repo)
+plan_v0/
+data/*
+!data/.gitkeep
+!data/inbox/
+data/inbox/*
+!data/inbox/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
+*.pdf
+*.log
+*AutomationLog*.txt
+
+# Compiled Local Binaries & Vendor Node Modules
+*.exe
+*.lnk
+src/web/vendor/node_modules/
+
+# Reference Repositories & Local Personal Scripts / Notes
+_references/
+开发进度记录.md
+scripts/capture_work_proof_gaps.py
+scripts/export_weekly_screenshots.py
+导出三位学生一周截图.bat
+一键补抓工作证明缺口.bat

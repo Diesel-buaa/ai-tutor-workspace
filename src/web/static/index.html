@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>数理伴学私教 AI 工作台</title>
+  <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+  <link rel="stylesheet" href="/vendor/katex/dist/katex.min.css" />
+  <link rel="stylesheet" href="/static/styles.css?v=4" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== 左侧全高导航栏 (Codex / Antigravity Left Rail) ==================== -->
+    <aside class="left-rail">
+      <div class="rail-brand">
+        <div class="brand-ident">
+          <svg class="brand-glyph" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+          <span class="brand-name">伴学工作台</span>
+        </div>
+        <button id="btnOnboardStudent" class="icon-btn" title="导入《精准提分规划》新生成档">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+      </div>
+
+      <!-- 主工作视图导航 -->
+      <nav class="rail-nav" role="tablist">
+        <button class="nav-item active" data-tab="review">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+          <span>每日复盘</span>
+        </button>
+        <button class="nav-item" data-tab="masterplan">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+          </svg>
+          <span>总纲与图谱</span>
+        </button>
+        <button class="nav-item" data-tab="playbook">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+          </svg>
+          <span>共性教研库</span>
+          <span id="navPlaybookBadge" class="rail-count">0</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>环境与模型</span>
+        </button>
+      </nav>
+
+      <!-- 学生名册列表 -->
+      <div class="rail-section-head">
+        <span class="rail-section-label">学生档案</span>
+        <div class="rail-seg">
+          <button class="seg-item active" data-stu-filter="active">在读</button>
+          <button class="seg-item" data-stu-filter="all">全部</button>
+        </div>
+      </div>
+
+      <div id="studentList" class="student-thread-list"></div>
+
+      <!-- 底部当前学生考情锚点摘要 -->
+      <div id="studentMiniHud" class="rail-footer-hud">
+        <div class="hud-top">
+          <span id="hudStudentName" class="hud-stu-name">未选择</span>
+          <div class="hud-links">
+            <button id="btnQuickLogExam" class="text-action">+ 成绩</button>
+            <button id="btnEditStudentMeta" class="text-action">设置</button>
+          </div>
+        </div>
+        <div id="hudRegionSubj" class="hud-subline">—</div>
+        <div id="hudGroupBinding" class="hud-groupline" title="">未绑定群聊</div>
+        <div class="hud-scores">
+          <span>基准 <b id="hudBaseScore">--</b></span>
+          <span class="hud-arrow">→</span>
+          <span>短期 <b id="hudShortScore">--</b></span>
+          <span class="hud-arrow">→</span>
+          <span>高考 <b id="hudLongScore">--</b></span>
+        </div>
+        <div id="miniScoreChart" class="hud-sparkline"></div>
+      </div>
+    </aside>
+
+    <!-- ==================== 右侧主画布区 ==================== -->
+    <div class="main-stage">
+      <!-- 顶部 44px 极简上下文工具栏 (Antigravity / Codex Top Strip) -->
+      <header class="stage-topbar">
+        <div class="topbar-left">
+          <span id="topBreadcrumbStudent" class="crumb-strong">学情工作台</span>
+          <span class="crumb-sep">/</span>
+          <span id="topBreadcrumbView" class="crumb-muted">每日复盘</span>
+
+          <!-- 仅在每日复盘页展示的日期与状态内联条 -->
+          <div id="reviewTopMeta" class="inline-meta-group">
+            <span class="crumb-sep">·</span>
+            <select id="reportDateSelect" class="ghost-select" title="切换教学日报告"></select>
+            <span id="reportStatusBadge" class="badge-quiet">待采集</span>
+            <span id="reportAlignmentBadge" class="badge-quiet"></span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="btnViewScreenshots" class="btn-ghost hidden" title="查看企业微信原群分屏截图">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span>原图 (<span id="screenshotCount">0</span>)</span>
+          </button>
+          <button id="btnReanalyzeBatch" class="btn-ghost" title="使用本地已有采集批次重新生成">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <span>重跑批次</span>
+          </button>
+          <button id="btnEmergencyUpload" class="btn-ghost" title="导入聊天导出文件或多张截图">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>导入</span>
+          </button>
+          <button id="btnBatchRunAll" class="btn-ghost" title="依次自动巡检所有已绑定群聊的在读学生并生成今日复盘">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="5 3 15 12 5 21 5 3"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+            <span>批量连跑</span>
+          </button>
+          <button id="btnQuickCollect" class="btn-ink" title="自动巡检当前学生的伴学群并生成今日复盘">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <span>巡检复盘</span>
+          </button>
+
+          <span class="toolbar-vsep"></span>
+
+          <button id="btnToggleTheme" class="icon-btn" title="切换 Codex 浅色 / Antigravity 深色外观">
+            <svg id="iconThemeSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button id="btnPinWindow" class="icon-btn" title="切换窗口置顶，贴靠在企业微信旁">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+          </button>
+          <button id="btnToggleCopilot" class="icon-btn active" title="展开/收起右侧 Copilot 商议栏">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- ==================== TAB 1: 每日复盘主文档 + 右侧 Copilot ==================== -->
+      <section id="tab-review" class="tab-view active">
+        <div class="review-split">
+          <!-- 中央无框文档流 (Artifact / Document Stream) -->
+          <div class="doc-pane">
+            <div id="reportEmptyState" class="empty-canvas">
+              <div class="empty-title">尚无该教学日的复盘文档</div>
+              <div class="empty-desc">点击右上角「巡检复盘」自动采集企业微信群今日答疑，或通过「重跑批次 / 导入」生成多模态学情报告。</div>
+            </div>
+
+            <article id="reportContentScroll" class="doc-article hidden">
+              <!-- 文档标题区 -->
+              <header class="doc-header">
+                <h1 id="docMainTitle" class="doc-h1">每日伴学复盘与推进规划</h1>
+                <div class="doc-submeta">
+                  <span id="docWindowTag">教学日窗口 01:00 – 次日 01:00</span>
+                  <span>·</span>
+                  <span id="alignmentModelTag" class="mono-inline"></span>
+                </div>
+              </header>
+
+              <!-- 偏航预警 Callout (仅存在预警时显示) -->
+              <div id="driftWarningBox" class="callout-bar hidden"></div>
+
+              <!-- 共性教研库参考折叠条 (Antigravity Collapsible Step Style) -->
+              <div id="playbookMatchBlock" class="doc-section compact-section hidden">
+                <div class="section-eyebrow">PLAYBOOK · 命中跨学生历史破局参考</div>
+                <div id="playbookMatchList" class="disclosure-stack"></div>
+              </div>
+
+              <!-- 01 提分总纲对齐评估 -->
+              <section id="alignmentBanner" class="doc-section">
+                <div class="section-head">
+                  <span class="sec-num">01</span>
+                  <h2>提分总纲对齐评估</h2>
+                </div>
+                <div class="prop-table">
+                  <div class="prop-row">
+                    <div class="prop-key">难度匹配度</div>
+                    <div id="alignDiffText" class="prop-val"></div>
+                  </div>
+                  <div class="prop-row">
+                    <div class="prop-key">总纲执行核对</div>
+                    <div id="alignCompareText" class="prop-val"></div>
+                  </div>
+                  <div class="prop-row">
+                    <div class="prop-key">阶段微调建议</div>
+                    <div id="alignTweakText" class="prop-val"></div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 02 今日答疑轨迹 & GOOD/BAD -->
+              <section class="doc-section">
+                <div class="section-head">
+                  <span class="sec-num">02</span>
+                  <h2>今日答疑轨迹与觉察复盘</h2>
+                  <span class="sec-note">点击分屏编号可调阅原图</span>
+                </div>
+                <ul id="timelineList" class="clean-timeline"></ul>
+
+                <div class="gb-columns">
+                  <div class="gb-col">
+                    <div class="gb-label"><span class="dot-sage"></span>GOOD · 正向动作</div>
+                    <ul id="goodList" class="clean-bullets"></ul>
+                  </div>
+                  <div class="gb-col">
+                    <div class="gb-label"><span class="dot-rose"></span>BAD · 风险与红线</div>
+                    <ul id="badList" class="clean-bullets"></ul>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 03 核心错题四分流深挖 -->
+              <section class="doc-section">
+                <div class="section-head">
+                  <span class="sec-num">03</span>
+                  <h2>核心卡点与错因四分流</h2>
+                  <span id="mistakeCountTag" class="sec-note"></span>
+                </div>
+                <div id="mistakeCardsContainer" class="flat-list"></div>
+              </section>
+
+              <!-- 04 明日推进清单 -->
+              <section class="doc-section">
+                <div class="section-head">
+                  <span class="sec-num">04</span>
+                  <h2>明日核心推进任务</h2>
+                  <span class="sec-note">少而精 · 聚焦 1–3 项高优动作</span>
+                </div>
+                <ol id="tomorrowTasksList" class="numbered-tasks"></ol>
+              </section>
+
+              <!-- 05 同模型变式巩固题 -->
+              <section id="variantsBlock" class="doc-section">
+                <div class="section-head">
+                  <span class="sec-num">05</span>
+                  <h2>同模型变式巩固题</h2>
+                  <span class="sec-note">独立 Verifier 推导核验 · 勾选后附入学生导学长图</span>
+                </div>
+                <div id="variantCardsContainer" class="variant-stack"></div>
+              </section>
+
+              <!-- 06 学生端导学底稿与长图导出 -->
+              <section class="doc-section">
+                <div class="section-head">
+                  <span class="sec-num">06</span>
+                  <h2>学生导学底稿与长图导出</h2>
+                  <label class="inline-check">
+                    <input type="checkbox" id="chkIncludeVariantsInCard" checked />
+                    <span>导出时附带勾选的变式题</span>
+                  </label>
+                </div>
+
+                <div class="draft-editor-surface">
+                  <textarea id="studentDraftTextarea" class="clean-textarea" rows="4" placeholder="在此编辑发给学生的导学文案..."></textarea>
+                  <div class="draft-editor-bar">
+                    <div class="bar-left">
+                      <button id="btnSaveDraftManual" class="btn-ghost sm">保存修改</button>
+                      <button id="btnCopyStudentText" class="btn-ghost sm">复制文本</button>
+                    </div>
+                    <button id="btnExportPngCard" class="btn-ink sm">导出公式导学长图 (PNG)</button>
+                  </div>
+                </div>
+
+                <details id="shareCardDisclosure" class="clean-disclosure" open>
+                  <summary>预览导学长图排版</summary>
+                  <div id="exportCardCanvasWrapper" class="share-preview-stage">
+                    <div id="studentShareCard" class="student-share-card">
+                      <div class="share-card-header">
+                        <div>
+                          <div id="shareCardTitle" class="share-card-title">明日伴学推进指引</div>
+                          <div id="shareCardSub" class="share-card-sub">精准提分规划 · 日常学情复盘</div>
+                        </div>
+                        <div class="share-card-stamp">伴学研判</div>
+                      </div>
+                      <div id="shareCardMessageBody" class="share-card-body"></div>
+                      <div id="shareCardTasksBox" class="share-card-tasks"></div>
+                      <div id="shareCardVariantsBox" class="share-card-variants"></div>
+                      <div class="share-card-footer">
+                        <span>先完成，再完美 · 每一步算数</span>
+                        <span id="shareCardDateFoot"></span>
+                      </div>
+                    </div>
+                  </div>
+                </details>
+              </section>
+            </article>
+          </div>
+
+          <!-- 右侧师机商议栏 (Antigravity / Codex Agent Pane) -->
+          <aside id="copilotDrawer" class="copilot-pane">
+            <div class="copilot-header">
+              <span class="copilot-title">师机商议修订</span>
+              <div class="rollback-inline">
+                <select id="snapshotSelect" class="ghost-select sm" title="选择历史档案快照">
+                  <option value="">快照回滚...</option>
+                </select>
+                <button id="btnRollbackSnapshot" class="text-action">回滚</button>
+              </div>
+            </div>
+
+            <div id="discussionThread" class="copilot-stream">
+              <div class="copilot-empty">
+                直接输入修订意见（如调整任务量、补充课堂背景、微调变式题难度），AI 将即时更新左侧文档并自动沉淀长期纠偏偏好。
+              </div>
+            </div>
+
+            <!-- 悬浮胶囊输入框 (Codex / Antigravity Composer) -->
+            <div class="copilot-footer">
+              <div class="suggestion-row">
+                <button class="chip-ghost" data-prompt="把明天任务再精简一点，优先保住23:30前睡觉和1道物理基础启动。">精简任务保作息</button>
+                <button class="chip-ghost" data-prompt="给学生的导学话术语气再平和鼓励一些，先肯定进步再提作息红线。">语气更温和</button>
+                <button class="chip-ghost" data-prompt="变式题难度稍微降一点，紧扣课本最基础的原始公式列式即可。">降低变式题难度</button>
+              </div>
+
+              <div class="composer-card">
+                <textarea id="discussInput" rows="2" placeholder="输入修订指令... (Ctrl + Enter 发送)"></textarea>
+                <div class="composer-bar">
+                  <span class="composer-hint">自动识别并记忆长期纠偏规则</span>
+                  <button id="btnSendDiscuss" class="composer-send" title="发送修订指令">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 底部定稿归档条 (Codex Commit Footer) -->
+              <div class="commit-bar">
+                <div class="commit-options">
+                  <label class="inline-check">
+                    <input type="checkbox" id="chkDistillPlaybook" checked />
+                    <span>同步脱敏入共性教研库</span>
+                  </label>
+                </div>
+                <input
+                  type="text"
+                  id="inputMasterPlanNote"
+                  class="minimal-input"
+                  placeholder="可选：附带总规划演进备注..."
+                />
+                <button id="btnConfirmArchive" class="btn-ink full-w">确认定稿并归档</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: 提分总纲对比 & 学情图谱 ==================== -->
+      <section id="tab-masterplan" class="tab-view">
+        <div class="wide-doc-scroll">
+          <div class="wide-doc-inner">
+            <div class="page-head-row">
+              <div>
+                <h1 id="planViewStudentTitle" class="doc-h1">提分总规划基线与动态学情图谱</h1>
+                <p id="planViewCoreStrategy" class="muted-line"></p>
+              </div>
+              <div class="head-actions">
+                <span id="planVersionTag" class="badge-quiet">v1.0</span>
+                <button id="btnAddExamInTab" class="btn-ghost">+ 录入实考成绩</button>
+                <button id="btnOpenPlanEditor" class="btn-ink">修订当前版总规划</button>
+              </div>
+            </div>
+
+            <div class="meta-columns-3">
+              <div class="meta-panel">
+                <div class="panel-eyebrow">L2 · 动态薄弱知识图谱</div>
+                <div id="conceptGraphList" class="clean-row-list"></div>
+              </div>
+              <div class="meta-panel">
+                <div class="panel-eyebrow">MEMORY · 长期纠偏规则</div>
+                <div id="correctionRulesList" class="clean-row-list"></div>
+              </div>
+              <div class="meta-panel">
+                <div class="panel-eyebrow">ANCHOR · 阶段实考记录</div>
+                <div id="examMilestonesTable" class="clean-row-list"></div>
+              </div>
+            </div>
+
+            <div class="diff-split-grid">
+              <div class="diff-col">
+                <div class="diff-col-head">
+                  <span>v1.0 初始锁定基线</span>
+                  <span class="mono-inline">READ-ONLY</span>
+                </div>
+                <div id="planV1Rendered" class="markdown-prose"></div>
+              </div>
+              <div class="diff-col">
+                <div class="diff-col-head active">
+                  <span>当前动态执行版</span>
+                  <span id="planCurVerInline" class="mono-inline">v1.0</span>
+                </div>
+                <div id="planCurrentRendered" class="markdown-prose"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: 跨学生共性教研库 ==================== -->
+      <section id="tab-playbook" class="tab-view">
+        <div class="wide-doc-scroll">
+          <div class="wide-doc-inner">
+            <div class="page-head-row">
+              <div>
+                <h1 class="doc-h1">跨学生共性问题与破局解法库</h1>
+                <p class="muted-line">知识实体与高阶模型双层混合检索 · 彻底剥离学生姓名 · 支持同一卡点多套解法 (v1 / v2) 持续演进</p>
+              </div>
+              <div id="playbookStatsBar" class="inline-stats"></div>
+            </div>
+
+            <!-- Codex Command Search Bar -->
+            <div class="command-bar">
+              <div class="search-field-wrap">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input
+                  type="text"
+                  id="playbookSearchInput"
+                  placeholder="检索卡点症状、知识实体或解题模型（回车检索）..."
+                />
+              </div>
+              <button id="btnSearchPlaybook" class="btn-ink sm">检索</button>
+              <button id="btnResetPlaybookSearch" class="btn-ghost sm">重置</button>
+              <label class="btn-ghost sm file-trigger">
+                <span>以图搜库</span>
+                <input type="file" id="inputPlaybookImageSearch" accept="image/*" hidden />
+              </label>
+              <button id="btnNewPlaybookCard" class="btn-ghost sm">+ 新建卡片</button>
+            </div>
+
+            <div class="filter-strip" id="playbookSubjectPills">
+              <button class="filter-tab active" data-pb-subj="全部">全部</button>
+              <button class="filter-tab" data-pb-subj="物理">物理</button>
+              <button class="filter-tab" data-pb-subj="数学">数学</button>
+              <button class="filter-tab" data-pb-subj="化学">化学</button>
+              <button class="filter-tab" data-pb-subj="英语">英语</button>
+              <button class="filter-tab" data-pb-subj="政治">政治</button>
+              <button class="filter-tab" data-pb-subj="全科习惯与心态">习惯与心态</button>
+            </div>
+
+            <div id="imageSearchFeatureBanner" class="callout-bar hidden"></div>
+
+            <div id="playbookCardsGrid" class="playbook-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: 环境与模型设置 ==================== -->
+      <section id="tab-settings" class="tab-view">
+        <div class="wide-doc-scroll">
+          <div class="settings-narrow">
+            <h1 class="doc-h1">环境与模型配置</h1>
+            <p class="muted-line">本地数据存储于项目 <code>data/</code> 目录，采集窗口遵循每日 01:00 至次日 01:00。</p>
+
+            <section class="settings-group">
+              <div class="settings-group-head">
+                <h3>夜间无人值守定时巡检与托盘常驻</h3>
+                <span id="schedulerNextRunTag" class="mono-inline">未启用定时</span>
+              </div>
+              <div class="settings-form">
+                <label class="inline-check" style="margin-left:0;">
+                  <input type="checkbox" id="chkSchedulerEnabled" />
+                  <span>启用每日凌晨无人值守自动巡检（配合右下角系统托盘常驻生效）</span>
+                </label>
+                <div class="field-grid-3">
+                  <div class="field-row">
+                    <label>触发小时 (0–23)</label>
+                    <input type="number" min="0" max="23" id="inputCronHour" class="minimal-input" value="1" />
+                  </div>
+                  <div class="field-row">
+                    <label>触发分钟 (0–59)</label>
+                    <input type="number" min="0" max="59" id="inputCronMinute" class="minimal-input" value="5" />
+                  </div>
+                  <div class="field-row">
+                    <label>主力客户端</label>
+                    <select id="selectCronPlatform" class="minimal-input">
+                      <option value="wecom">企业微信 5.0</option>
+                      <option value="wechat">个人微信</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="display:flex; gap:18px; flex-wrap:wrap;">
+                  <label class="inline-check" style="margin-left:0;">
+                    <input type="checkbox" id="chkFallbackWechat" checked />
+                    <span>企微失败时自动回退个人微信备用轨</span>
+                  </label>
+                  <label class="inline-check" style="margin-left:0;">
+                    <input type="checkbox" id="chkWatchInbox" checked />
+                    <span>后台热监听 data/inbox/ 目录自动入库</span>
+                  </label>
+                </div>
+                <div id="schedulerLastRunSummary" class="subtle-note">最近批量执行记录：暂无</div>
+                <div style="display:flex; gap:8px; margin-top:4px;">
+                  <button id="btnSaveScheduler" class="btn-ink">保存调度规则</button>
+                  <button id="btnRunBatchFromSettings" class="btn-ghost">立即批量巡检全部在读生</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="settings-group">
+              <div class="settings-group-head">
+                <h3>桌面客户端采集通道</h3>
+                <button id="btnRefreshClients" class="btn-ghost sm">重新探测</button>
+              </div>
+              <div id="clientStatusCards" class="settings-rows"></div>
+            </section>
+
+            <section class="settings-group">
+              <div class="settings-group-head">
+                <h3>智谱 BigModel 接口参数</h3>
+                <span id="apiKeyMaskLabel" class="mono-inline">检测中</span>
+              </div>
+              <div class="settings-form">
+                <div class="field-row">
+                  <label>API 密钥 (ZHIPU_API_KEY)</label>
+                  <input type="password" id="setApiKey" class="minimal-input" placeholder="留空则保持现有密钥不变" />
+                </div>
+                <div class="field-row">
+                  <label>接口基址 (LLM_BASE_URL)</label>
+                  <input type="text" id="setBaseUrl" class="minimal-input" />
+                </div>
+                <div class="field-grid-3">
+                  <div class="field-row">
+                    <label>多模态视觉模型</label>
+                    <input type="text" id="setVlmModel" class="minimal-input" />
+                  </div>
+                  <div class="field-row">
+                    <label>推理与验算模型</label>
+                    <input type="text" id="setReasoningModel" class="minimal-input" />
+                  </div>
+                  <div class="field-row">
+                    <label>向量化模型</label>
+                    <input type="text" id="setEmbeddingModel" class="minimal-input" />
+                  </div>
+                </div>
+                <div style="margin-top: 8px;">
+                  <button id="btnSaveSettings" class="btn-ink">保存配置</button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 全局通知与加载 -->
+  <div id="toastContainer" class="toast-stack"></div>
+
+  <div id="loadingOverlay" class="loading-mask hidden">
+    <div class="loading-pill">
+      <div class="spinner-ring"></div>
+      <div>
+        <div id="loadingTitle" class="loading-t">正在处理...</div>
+        <div id="loadingSub" class="loading-s">请稍候</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 Modals ==================== -->
+
+  <!-- 1. 原群分屏截图查看器 -->
+  <div id="modalScreenshot" class="modal-mask hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-top">
+        <span id="modalScreenshotTitle" class="modal-title">原群分屏截图</span>
+        <button class="icon-btn" data-close="modalScreenshot">✕</button>
+      </div>
+      <div class="screenshot-layout">
+        <div id="screenshotThumbStrip" class="shot-sidebar"></div>
+        <div class="shot-canvas">
+          <img id="screenshotMainImg" src="" alt="原群分屏截图" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 巡检采集弹窗 -->
+  <div id="modalCollect" class="modal-mask hidden">
+    <div class="modal-card">
+      <div class="modal-top">
+        <span class="modal-title">发起采集与多模态复盘</span>
+        <button class="icon-btn" data-close="modalCollect">✕</button>
+      </div>
+      <div class="modal-content">
+        <div class="field-row">
+          <label>当前学生</label>
+          <div id="collectStudentLabel" class="static-field"></div>
+        </div>
+        <div class="field-row">
+          <label>采集方式</label>
+          <select id="collectModeSelect" class="minimal-input">
+            <option value="ui_wecom">企业微信 5.0 桌面窗口自动巡检（主力）</option>
+            <option value="ui_wechat">个人微信桌面窗口自动巡检（备用）</option>
+            <option value="existing_batch">使用本地已保存的采集批次重新诊断</option>
+          </select>
+        </div>
+        <div id="existingBatchGroup" class="field-row hidden">
+          <label>本地批次文件</label>
+          <select id="collectBatchSelect" class="minimal-input"></select>
+        </div>
+        <div class="field-row">
+          <label>归属教学日</label>
+          <input type="date" id="collectTeachingDate" class="minimal-input" />
+        </div>
+        <div class="subtle-note">
+          执行桌面窗口巡检期间（约 5–15 秒），请保持企业微信窗口可见且暂勿移动鼠标。
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" data-close="modalCollect">取消</button>
+        <button id="btnConfirmStartCollect" class="btn-ink">开始执行</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 导入弹窗 -->
+  <div id="modalEmergencyUpload" class="modal-mask hidden">
+    <div class="modal-card">
+      <div class="modal-top">
+        <span class="modal-title">导入聊天记录或题图</span>
+        <button class="icon-btn" data-close="modalEmergencyUpload">✕</button>
+      </div>
+      <div class="modal-content">
+        <div class="subtle-note">支持 <code>.json / .txt / .csv / .html / .md</code> 导出记录，或多选上传群聊截图（<code>.png / .jpg</code>）。</div>
+        <div class="field-row">
+          <label>归属教学日</label>
+          <input type="date" id="uploadTeachingDate" class="minimal-input" />
+        </div>
+        <div class="field-row">
+          <label>选择文件（可多选）</label>
+          <input type="file" id="inputEmergencyFiles" multiple class="minimal-input" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" data-close="modalEmergencyUpload">取消</button>
+        <button id="btnSubmitEmergencyUpload" class="btn-ink">导入并诊断</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 新生成档弹窗 -->
+  <div id="modalOnboard" class="modal-mask hidden">
+    <div class="modal-card">
+      <div class="modal-top">
+        <span class="modal-title">导入《精准提分规划》建档</span>
+        <button class="icon-btn" data-close="modalOnboard">✕</button>
+      </div>
+      <div class="modal-content">
+        <div class="field-row">
+          <label>总规划文档 (.md / .docx / .pdf / .txt)</label>
+          <input type="file" id="inputOnboardFile" accept=".md,.txt,.markdown,.docx,.pdf" class="minimal-input" />
+        </div>
+        <div class="field-row">
+          <label>绑定企业微信伴学群全名（选填）</label>
+          <input type="text" id="inputOnboardGroup" class="minimal-input" placeholder="例：22:30（高三林知夏VIP专属伴学群" />
+        </div>
+        <div class="field-row">
+          <label>学生在群内的微信昵称（多个用逗号分隔）</label>
+          <input type="text" id="inputOnboardAliases" class="minimal-input" placeholder="例：青梧" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" data-close="modalOnboard">取消</button>
+        <button id="btnSubmitOnboard" class="btn-ink">锁定 v1.0 并建档</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 编辑学生档案弹窗 -->
+  <div id="modalEditStudent" class="modal-mask hidden">
+    <div class="modal-card">
+      <div class="modal-top">
+        <span class="modal-title">学生群聊绑定与目标分设置</span>
+        <button class="icon-btn" data-close="modalEditStudent">✕</button>
+      </div>
+      <div class="modal-content">
+        <div class="field-row">
+          <label>绑定伴学群名称</label>
+          <input type="text" id="editStuGroup" class="minimal-input" />
+        </div>
+        <div class="field-row">
+          <label>学生群内昵称（逗号分隔）</label>
+          <input type="text" id="editStuAliases" class="minimal-input" />
+        </div>
+        <div class="field-grid-2">
+          <div class="field-row">
+            <label>基准总分</label>
+            <input type="number" id="editStuBaseScore" class="minimal-input" />
+          </div>
+          <div class="field-row">
+            <label>短期目标分</label>
+            <input type="number" id="editStuShortScore" class="minimal-input" />
+          </div>
+          <div class="field-row">
+            <label>高考长期目标分</label>
+            <input type="number" id="editStuLongScore" class="minimal-input" />
+          </div>
+          <div class="field-row">
+            <label>档案状态</label>
+            <select id="editStuStatus" class="minimal-input">
+              <option value="active">在读跟进 (active)</option>
+              <option value="archived">结课归档 (archived)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" data-close="modalEditStudent">取消</button>
+        <button id="btnSaveStudentMeta" class="btn-ink">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. 录入成绩弹窗 -->
+  <div id="modalExam" class="modal-mask hidden">
+    <div class="modal-card">
+      <div class="modal-top">
+        <span class="modal-title">录入阶段实考成绩</span>
+        <button class="icon-btn" data-close="modalExam">✕</button>
+      </div>
+      <div class="modal-content">
+        <div class="field-grid-2">
+          <div class="field-row">
+            <label>考试日期</label>
+            <input type="date" id="inputExamDate" class="minimal-input" />
+          </div>
+          <div class="field-row">
+            <label>考试名称</label>
+            <input type="text" id="inputExamName" class="minimal-input" placeholder="例：12月高三月考" />
+          </div>
+        </div>
+        <div class="field-row">
+          <label>实考总分</label>
+          <input type="number" step="0.5" id="inputExamTotal" class="minimal-input" placeholder="例：528" />
+        </div>
+        <div class="field-row">
+          <label>单科成绩（选填，例：数学:96, 物理:62, 化学:75）</label>
+          <input type="text" id="inputExamSubjects" class="minimal-input" placeholder="数学:96, 物理:62, 化学:75" />
+        </div>
+        <div class="field-row">
+          <label>备注</label>
+          <input type="text" id="inputExamNotes" class="minimal-input" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" data-close="modalExam">取消</button>
+        <button id="btnSubmitExam" class="btn-ink">保存记录</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. 修订总规划弹窗 -->
+  <div id="modalEditMasterPlan" class="modal-mask hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-top">
+        <span class="modal-title">演进修订当前执行版《精准提分规划》（v1.0 基线保持锁定只读）</span>
+        <button class="icon-btn" data-close="modalEditMasterPlan">✕</button>
+      </div>
+      <div class="modal-content">
+        <div class="field-row">
+          <label>版本演进说明</label>
+          <input type="text" id="inputPlanRevisionNote" class="minimal-input" placeholder="简要记录本次阶段目标调整依据" />
+        </div>
+        <div class="field-row">
+          <label>Markdown 全文</label>
+          <textarea id="textareaMasterPlanMd" class="minimal-input mono-area" rows="16"></textarea>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" data-close="modalEditMasterPlan">取消</button>
+        <button id="btnSubmitMasterPlan" class="btn-ink">保存新版本</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. 共性教研库新增/追加分支弹窗 -->
+  <div id="modalEvolvePlaybook" class="modal-mask hidden">
+    <div class="modal-card">
+      <div class="modal-top">
+        <span id="modalEvolveTitle" class="modal-title">沉淀共性问题 / 追加新解法</span>
+        <button class="icon-btn" data-close="modalEvolvePlaybook">✕</button>
+      </div>
+      <div class="modal-content">
+        <input type="hidden" id="evolveCardId" value="" />
+        <div id="evolveNewCardFields">
+          <div class="field-grid-2">
+            <div class="field-row">
+              <label>学科</label>
+              <select id="evolveSubject" class="minimal-input">
+                <option value="物理">物理</option>
+                <option value="数学">数学</option>
+                <option value="化学">化学</option>
+                <option value="生物">生物</option>
+                <option value="英语">英语</option>
+                <option value="政治">政治</option>
+                <option value="全科习惯与心态">全科习惯与心态</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <label>高阶思维模型</label>
+              <input type="text" id="evolveConcept" class="minimal-input" />
+            </div>
+          </div>
+          <div class="field-row">
+            <label>共性问题标题（自动脱敏）</label>
+            <input type="text" id="evolveTitle" class="minimal-input" />
+          </div>
+          <div class="field-row">
+            <label>知识实体标签（逗号分隔）</label>
+            <input type="text" id="evolveEntities" class="minimal-input" />
+          </div>
+          <div class="field-row">
+            <label>典型卡点表现</label>
+            <textarea id="evolveSymptom" class="minimal-input" rows="2"></textarea>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <label>破局解法名称</label>
+          <input type="text" id="evolveMethodTitle" class="minimal-input" />
+        </div>
+        <div class="field-row">
+          <label>适用学生层次</label>
+          <input type="text" id="evolveTier" class="minimal-input" />
+        </div>
+        <div class="field-row">
+          <label>分步讲法与引导话术</label>
+          <textarea id="evolveSteps" class="minimal-input" rows="4"></textarea>
+        </div>
+        <div class="field-row">
+          <label>真懂检验动作</label>
+          <input type="text" id="evolveVerify" class="minimal-input" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" data-close="modalEvolvePlaybook">取消</button>
+        <button id="btnSubmitEvolvePlaybook" class="btn-ink">脱敏保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/vendor/katex/dist/katex.min.js"></script>
+  <script src="/vendor/katex/dist/contrib/mhchem.min.js"></script>
+  <script src="/vendor/katex/dist/contrib/auto-render.min.js"></script>
+  <script src="/vendor/marked/lib/marked.umd.js"></script>
+  <script src="/vendor/html2canvas/dist/html2canvas.min.js"></script>
+  <script src="/static/app.js?v=4"></script>
+</body>
+</html>
